@@ -115,7 +115,7 @@ module Cask
 
         if Homebrew::EnvConfig.forbid_packages_from_paths?
           path_realpath = path.realpath.to_s
-          path_string = path.expand_path.to_s
+          path_string = path.to_s
           return if !path_realpath.start_with?("#{Caskroom.path}/", "#{HOMEBREW_LIBRARY}/Taps/") &&
                     !path_string.start_with?("#{Caskroom.path}/", "#{HOMEBREW_LIBRARY}/Taps/")
         end
