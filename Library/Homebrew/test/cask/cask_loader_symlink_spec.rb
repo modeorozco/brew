@@ -4,21 +4,12 @@ require "tmpdir"
 
 RSpec.describe Cask::CaskLoader::FromPathLoader, :cask do
   describe "loading from symlinked taps" do
-    let(:tap_name) { "testuser/homebrew-testtap" }
     let(:cask_token) { "testcask" }
     
     around do |example|
-      with_custom_tmpdir do |tmpdir|
+      Dir.mktmpdir do |tmpdir|
         @tmpdir = tmpdir
         example.run
-      ensure
-        @tmpdir = nil
-      end
-    end
-
-    def with_custom_tmpdir
-      Dir.mktmpdir do |tmpdir|
-        yield tmpdir
       end
     end
 
