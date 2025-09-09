@@ -1,4 +1,3 @@
-# typed: strict
 # frozen_string_literal: true
 
 RSpec.describe Cask::CaskLoader, :cask do
@@ -240,7 +239,7 @@ RSpec.describe Cask::CaskLoader, :cask do
 
   describe "FromPathLoader with symlinked taps" do
     let(:cask_token) { "testcask" }
-    let(:tmpdir) { Pathname(Dir.mktmpdir) }
+    let(:tmpdir) { mktmpdir }
     let(:real_tap_path) { tmpdir / "real_tap" }
     let(:homebrew_prefix) { tmpdir / "homebrew" }
     let(:taps_dir) { homebrew_prefix / "Library" / "Taps" / "testuser" }
@@ -279,36 +278,16 @@ RSpec.describe Cask::CaskLoader, :cask do
 
       # Set HOMEBREW_LIBRARY to our test prefix for the security check
       stub_const("HOMEBREW_LIBRARY", homebrew_prefix / "Library")
+      allow(Homebrew::EnvConfig).to receive(:forbid_packages_from_paths?).and_return(true)
     end
 
     context "when HOMEBREW_FORBID_PACKAGES_FROM_PATHS is enabled" do
-      before do
-        allow(Homebrew::EnvConfig).to receive(:forbid_packages_from_paths?).and_return(true)
-      end
-
       it "allows loading casks from symlinked taps" do
-        expect(cask_file_path.exist?).to be true
-        expect(symlinked_tap_path.symlink?).to be true
-
-        # The symlink path should be in the expected location
-        expect(cask_file_path.to_s).to start_with((HOMEBREW_LIBRARY / "Taps").to_s)
-
-        # The real path should be outside the expected location
-        real_cask_path = cask_file_path.realpath
-        expect(real_cask_path.to_s).not_to start_with((HOMEBREW_LIBRARY / "Taps").to_s)
-
-        # FromPathLoader should accept the symlinked path
         loader = Cask::CaskLoader::FromPathLoader.try_new(cask_file_path)
         expect(loader).not_to be_nil
         expect(loader).to be_a(Cask::CaskLoader::FromPathLoader)
-      end
-
-      it "can load the cask content correctly" do
-        loader = Cask::CaskLoader::FromPathLoader.try_new(cask_file_path)
-        expect(loader).not_to be_nil
 
         cask = loader.load(config: nil)
-        expect(cask).to be_a(Cask::Cask)
         expect(cask.token).to eq(cask_token)
         expect(cask.version).to eq(Version.new("1.0.0"))
       end

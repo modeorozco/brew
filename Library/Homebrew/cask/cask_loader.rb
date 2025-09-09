@@ -116,8 +116,24 @@ module Cask
         if Homebrew::EnvConfig.forbid_packages_from_paths?
           path_realpath = path.realpath.to_s
           path_string = path.to_s
-          return if !path_realpath.start_with?("#{Caskroom.path}/", "#{HOMEBREW_LIBRARY}/Taps/") &&
-                    !path_string.start_with?("#{Caskroom.path}/", "#{HOMEBREW_LIBRARY}/Taps/")
+          if (path_realpath.end_with?(".rb") || path_string.end_with?(".rb")) &&
+             !path_realpath.start_with?("#{Caskroom.path}/", "#{HOMEBREW_LIBRARY}/Taps/") &&
+             !path_string.start_with?("#{Caskroom.path}/", "#{HOMEBREW_LIBRARY}/Taps/")
+            if path_string.include?("./") || path_string.end_with?(".rb") || path_string.count("/") != 2
+              raise <<~WARNING
+                Homebrew requires casks to be in a tap, rejecting:
+                  #{path_string} (#{path_realpath})
+
+                To create a tap, run e.g.
+                  brew tap-new <user|org>/<repository>
+                To create a cask in a tap run e.g.
+                  brew create --cask <url> --tap=<user|org>/<repository>
+              WARNING
+            elsif path_string.count("/") == 2
+              # Looks like a tap, let's quietly return but not error.
+              return
+            end
+          end
         end
 
         new(path)
