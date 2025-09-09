@@ -10,8 +10,9 @@ module OS
 
           requires_ancestor { ::Cask::Artifact::Relocated }
 
+          sig { params(file: T.untyped, altname: T.untyped, command: T.untyped).returns(NilClass) }
           def add_altname_metadata(file, altname, command: nil)
-            # No-op on Linux
+            # No-op on Linux: xattr extended attributes not supported
           end
         end
       end
