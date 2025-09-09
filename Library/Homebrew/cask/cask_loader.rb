@@ -113,8 +113,12 @@ module Cask
         return unless path.expand_path.exist?
         return if invalid_path?(path)
 
-        return if Homebrew::EnvConfig.forbid_packages_from_paths? &&
-                  !path.realpath.to_s.start_with?("#{Caskroom.path}/", "#{HOMEBREW_LIBRARY}/Taps/")
+        if Homebrew::EnvConfig.forbid_packages_from_paths?
+          path_realpath = path.realpath.to_s
+          path_string = path.expand_path.to_s
+          return if !path_realpath.start_with?("#{Caskroom.path}/", "#{HOMEBREW_LIBRARY}/Taps/") &&
+                    !path_string.start_with?("#{Caskroom.path}/", "#{HOMEBREW_LIBRARY}/Taps/")
+        end
 
         new(path)
       end
